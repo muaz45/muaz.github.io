@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MUAZ RESHAD | Portfolio</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .hero-gradient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .section-gradient {
+            background: linear-gradient(to right, #f8fafc, #e2e8f0);
+        }
+        
+        .text-gradient {
+            background: linear-gradient(to right, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .skill-bar {
+            height: 10px;
+            border-radius: 5px;
+            background-color: #e2e8f0;
+            overflow: hidden;
+        }
+        
+        .skill-progress {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 1.5s ease-in-out;
+        }
+        
+        .nav-link {
+            position: relative;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 0;
+            background: linear-gradient(to right, #667eea, #764ba2);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .mobile-menu {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease;
+        }
+        
+        .mobile-menu.open {
+            max-height: 300px;
+        }
+        
+        .project-image {
+            transition: transform 0.5s ease;
+        }
+        
+        .project-card:hover .project-image {
+            transform: scale(1.05);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.8s ease forwards;
+        }
+        
+        .delay-100 { animation-delay: 0.1s; }
+        .delay-200 { animation-delay: 0.2s; }
+        .delay-300 { animation-delay: 0.3s; }
+        .delay-400 { animation-delay: 0.4s; }
+        
+        .typewriter {
+            overflow: hidden;
+            border-right: .15em solid #667eea;
+            white-space: nowrap;
+            animation: typing 3.5s steps(40, end), blink-caret .75s step-end infinite;
+        }
+        
+        @keyframes typing {
+            from { width: 0 }
+            to { width: 100% }
+        }
+        
+        @keyframes blink-caret {
+            from, to { border-color: transparent }
+            50% { border-color: #667eea; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+    <div id="root"></div>
+    
+    <script type="text/babel">
+        // Main App Component
+        const App = () => {
+            const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
+            const [activeSection, setActiveSection] = React.useState('home');
+            
+            const toggleMobileMenu = () => {
+                setMobileMenuOpen(!mobileMenuOpen);
+            };
+            
+            const scrollToSection = (sectionId) => {
+                const element = document.getElementById(sectionId);
+                if (element) {
+                    element.scrollIntoView({ behavior: 'smooth' });
+                    setActiveSection(sectionId);
+                    setMobileMenuOpen(false);
+                }
+            };
+            
+            React.useEffect(() => {
+                // Highlight active section on scroll
+                const handleScroll = () => {
+                    const sections = ['home', 'about', 'skills', 'projects', 'contact'];
+                    const scrollPosition = window.scrollY + 100;
+                    
+                    for (const section of sections) {
+                        const element = document.getElementById(section);
+                        if (element) {
+                            const { offsetTop, offsetHeight } = element;
+                            if (scrollPosition >= offsetTop && scrollPosition < offsetTop + offsetHeight) {
+                                setActiveSection(section);
+                                break;
+                            }
+                        }
+                    }
+                };
+                
+                window.addEventListener('scroll', handleScroll);
+                return () => window.removeEventListener('scroll', handleScroll);
+            }, []);
+            
+            return (
+                <div className="min-h-screen">
+                    {/* Navigation */}
+                    <Navbar 
+                        mobileMenuOpen={mobileMenuOpen} 
+                        toggleMobileMenu={toggleMobileMenu}
+                        scrollToSection={scrollToSection}
+                        activeSection={activeSection}
+                    />
+                    
+                    {/* Hero Section */}
+                    <section id="home" className="hero-gradient text-white min-h-screen flex items-center">
+                        <Hero />
+                    </section>
+                    
+                    {/* About Section */}
+                    <section id="about" className="py-20 section-gradient">
+                        <About />
+                    </section>
+                    
+                    {/* Skills Section */}
+                    <section id="skills" className="py-20 bg-white">
+                        <Skills />
+                    </section>
+                    
+                    {/* Projects Section */}
+                    <section id="projects" className="py-20 section-gradient">
+                        <Projects />
+                    </section>
+                    
+                    {/* Contact Section */}
+                    <section id="contact" className="py-20 bg-white">
+                        <Contact />
+                    </section>
+                    
+                    {/* Footer */}
+                    <Footer />
+                </div>
+            );
+        };
+        
+        // Navbar Component
+        const Navbar = ({ mobileMenuOpen, toggleMobileMenu, scrollToSection, activeSection }) => {
+            const navItems = [
+                { id: 'home', label: 'Home' },
+                { id: 'about', label: 'About' },
+                { id: 'skills', label: 'Skills' },
+                { id: 'projects', label: 'Projects' },
+                { id: 'contact', label: 'Contact' }
+            ];
+            
+            return (
+                <nav className="fixed top-0 left-0 right-0 z-50 glass-effect py-4 px-6">
+                    <div className="max-w-7xl mx-auto flex justify-between items-center">
+                        <div className="text-2xl font-bold text-gradient">
+                           Muaz reshad
+                        </div>
+                        
+                        {/* Desktop Navigation */}
+                        <div className="hidden md:flex space-x-8">
+                            {navItems.map(item => (
+                                <button
+                                    key={item.id}
+                                    onClick={() => scrollToSection(item.id)}
+                                    className={`nav-link font-medium ${activeSection === item.id ? 'text-purple-600' : 'text-gray-700'}`}
+                                >
+                                    {item.label}
+                                </button>
+                            ))}
+                        </div>
+                        
+                        {/* Mobile Menu Button */}
+                        <button 
+                            className="md:hidden text-gray-700 text-2xl"
+                            onClick={toggleMobileMenu}
+                        >
+                            {mobileMenuOpen ? <i className="fas fa-times"></i> : <i className="fas fa-bars"></i>}
+                        </button>
+                    </div>
+                    
+                    {/* Mobile Navigation */}
+                    <div className={`md:hidden mobile-menu ${mobileMenuOpen ? 'open' : ''}`}>
+                        <div className="flex flex-col space-y-4 py-4">
+                            {navItems.map(item => (
+                                <button
+                                    key={item.id}
+                                    onClick={() => scrollToSection(item.id)}
+                                    className={`text-left px-4 py-2 font-medium ${activeSection === item.id ? 'text-purple-600 bg-purple-50 rounded' : 'text-gray-700'}`}
+                                >
+                                    {item.label}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                </nav>
+            );
+        };
+        
+        // Hero Component
+        const Hero = () => {
+            return (
+                <div className="max-w-7xl mx-auto px-6 w-full">
+                    <div className="flex flex-col md:flex-row items-center justify-between">
+                        <div className="md:w-1/2 mb-12 md:mb-0 fade-in">
+                            <h3 className="text-xl md:text-2xl mb-4">Hello, I'm</h3>
+                            <h1 className="text-4xl md:text-6xl font-bold mb-6">Muaz Reshad</h1>
+                            <div className="typewriter text-2xl md:text-3xl font-bold mb-6">
+                                web developer & designer
+                            </div>
+                            <p className="text-lg md:text-xl mb-8 opacity-90">
+                                I create beautiful, functional websites and applications 
+                                with modern technologies like React, Node.js, and Tailwind CSS.
+                            </p>
+                            <div className="flex flex-wrap gap-4">
+                                <button 
+                                    onClick={() => document.getElementById('contact').scrollIntoView({ behavior: 'smooth' })}
+                                    className="px-8 py-3 bg-white text-purple-700 font-bold rounded-full shadow-lg hover:shadow-xl transition-all duration-300"
+                                >
+                                    Get In Touch
+                                </button>
+                                <a 
+                                    href="#projects"
+                                    className="px-8 py-3 border-2 border-white text-white font-bold rounded-full hover:bg-white hover:text-purple-700 transition-all duration-300"
+                                >
+                                    View My Work
+                                </a>
+                            </div>
+                        </div>
+                        <div className="md:w-2/5 flex justify-center fade-in delay-200">
+                            <div className="relative">
+                                <div className="w-64 h-64 md:w-80 md:h-80 rounded-full overflow-hidden border-8 border-white shadow-2xl">
+                                    <img 
+                                        src="IMG_3202.JPG"
+                                        alt="John Doe" 
+                                        className="w-full h-full object-cover"
+                                    />
+                                </div>
+                                <div className="absolute -bottom-4 -right-4 bg-white text-purple-700 p-4 rounded-2xl shadow-xl">
+                                    <div className="text-center">
+                                        <div className="text-2xl font-bold">1+</div>
+                                        <div className="text-sm">Years Experience</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+        
+        // About Component
+        const About = () => {
+            return (
+                <div className="max-w-7xl mx-auto px-6">
+                    <h2 className="text-3xl md:text-4xl font-bold text-center mb-4 text-gradient">About Me</h2>
+                    <div className="w-24 h-1 bg-gradient-to-r from-purple-500 to-pink-500 mx-auto mb-12"></div>
+                    
+                    <div className="flex flex-col md:flex-row items-center gap-12">
+                        <div className="md:w-1/3 fade-in">
+                            <div className="rounded-2xl overflow-hidden shadow-2xl">
+                                <img 
+                                    src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=774&q=80" 
+                                    alt="About Me" 
+                                    className="w-full h-64 object-cover"
+                                />
+                            </div>
+                        </div>
+                        <div className="md:w-2/3 fade-in delay-200">
+                            <h3 className="text-2xl font-bold mb-6">I design and develop exceptional digital experiences</h3>
+                            <p className="text-lg mb-6">
+                                I'm a passionate Full Stack Developer with over 1 years of experience creating 
+                                web applications. I specialize in modern frontend technologies like React and 
+                                Tailwind CSS, and backend technologies like Node.js and Express.
+                            </p>
+                            <p className="text-lg mb-8">
+                                My approach combines technical expertise with a keen eye for design to create 
+                                seamless, user-friendly applications. I'm constantly learning new technologies 
+                                and methodologies to stay at the forefront of web development.
+                            </p>
+                            <div className="flex flex-wrap gap-4">
+                                <div className="bg-white p-4 rounded-xl shadow-lg">
+                                    <i className="fas fa-graduation-cap text-2xl text-purple-600 mb-2"></i>
+                                    <h4 className="font-bold">Education</h4>
+                                    <p className="text-sm">B.S. Computer Science</p>
+                                </div>
+                                <div className="bg-white p-4 rounded-xl shadow-lg">
+                                    <i className="fas fa-briefcase text-2xl text-purple-600 mb-2"></i>
+                                    <h4 className="font-bold">Experience</h4>
+                                    <p className="text-sm">1+ year</p>
+                                </div>
+                                <div className="bg-white p-4 rounded-xl shadow-lg">
+                                    <i className="fas fa-project-diagram text-2xl text-purple-600 mb-2"></i>
+                                    <h4 className="font-bold">Projects</h4>
+                                    <p className="text-sm">2+ Completed</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+        
+        // Skills Component
+        const Skills = () => {
+            const skills = [
+                { name: 'React', level: 90, color: 'from-blue-400 to-cyan-400' },
+                { name: 'JavaScript', level: 95, color: 'from-yellow-400 to-orange-400' },
+                { name: 'HTML/CSS', level: 98, color: 'from-orange-400 to-red-500' },
+                { name: 'Tailwind CSS', level: 85, color: 'from-teal-400 to-cyan-500' },
+                { name: 'Node.js', level: 80, color: 'from-green-400 to-emerald-500' },
+                { name: 'Python', level: 75, color: 'from-blue-500 to-indigo-500' },
+                { name: 'UI/UX Design', level: 70, color: 'from-pink-400 to-rose-500' },
+                { name: 'Mysqli', level: 75, color: 'from-green-500 to-lime-400' },
+            ];
+            
+            const [animatedSkills, setAnimatedSkills] = React.useState([]);
+            
+            React.useEffect(() => {
+                // Animate skill bars when section comes into view
+                const observer = new IntersectionObserver(
+                    (entries) => {
+                        entries.forEach(entry => {
+                            if (entry.isIntersecting) {
+                                setAnimatedSkills(skills);
+                            }
+                        });
+                    },
+                    { threshold: 0.3 }
+                );
+                
+                const skillsSection = document.getElementById('skills');
+                if (skillsSection) observer.observe(skillsSection);
+                
+                return () => {
+                    if (skillsSection) observer.unobserve(skillsSection);
+                };
+            }, []);
+            
+            return (
+                <div className="max-w-7xl mx-auto px-6">
+                    <h2 className="text-3xl md:text-4xl font-bold text-center mb-4 text-gradient">My Skills</h2>
+                    <div className="w-24 h-1 bg-gradient-to-r from-purple-500 to-pink-500 mx-auto mb-12"></div>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+                        <div className="fade-in">
+                            <h3 className="text-2xl font-bold mb-6">Technical Expertise</h3>
+                            <p className="text-lg mb-8">
+                                I've honed my skills through numerous projects and continuous learning. 
+                                Below is a representation of my proficiency in various technologies and tools.
+                            </p>
+                            <div className="bg-gradient-to-br from-purple-50 to-pink-50 p-8 rounded-2xl shadow-lg">
+                                <h4 className="text-xl font-bold mb-4">What I Offer</h4>
+                                <ul className="space-y-3">
+                                    <li className="flex items-center">
+                                        <i className="fas fa-check-circle text-purple-600 mr-3"></i>
+                                        <span>Responsive Web Design</span>
+                                    </li>
+                                    <li className="flex items-center">
+                                        <i className="fas fa-check-circle text-purple-600 mr-3"></i>
+                                        <span>Frontend Development with React</span>
+                                    </li>
+                                    <li className="flex items-center">
+                                        <i className="fas fa-check-circle text-purple-600 mr-3"></i>
+                                        <span>Backend Development with Node.js</span>
+                                    </li>
+                                    <li className="flex items-center">
+                                        <i className="fas fa-check-circle text-purple-600 mr-3"></i>
+                                        <span>Database Design & Management</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div className="fade-in delay-200">
+                            <h3 className="text-2xl font-bold mb-6">Skills & Proficiencies</h3>
+                            <div className="space-y-6">
+                                {skills.map((skill, index) => (
+                                    <div key={index}>
+                                        <div className="flex justify-between mb-2">
+                                            <span className="font-medium">{skill.name}</span>
+                                            <span>{animatedSkills.length > 0 ? `${skill.level}%` : '0%'}</span>
+                                        </div>
+                                        <div className="skill-bar">
+                                            <div 
+                                                className={`skill-progress bg-gradient-to-r ${skill.color}`}
+                                                style={{ width: animatedSkills.length > 0 ? `${skill.level}%` : '0%' }}
+                                            ></div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+        
+        // Projects Component
+        const Projects = () => {
+            const projects = [
+                {
+                    id: 1,
+                    title: 'E-Commerce Platform',
+                    description: 'A full-featured online store with shopping cart, payment integration, and admin dashboard.',
+                    technologies: ['React', 'Node.js', 'MongoDB', 'Stripe'],
+                    image: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1170&q=80',
+                    link: '#'
+                },
+                {
+                    id: 2,
+                    title: 'Task Management App',
+                    description: 'A productivity application for managing tasks with drag-and-drop functionality and team collaboration.',
+                    technologies: ['React', 'Redux', 'Firebase', 'Tailwind CSS'],
+                    image: 'https://images.unsplash.com/photo-1611224923853-80b023f02d71?ixlib=rb-4.0.3&auto=format&fit=crop&w=1169&q=80',
+                    link: '#'
+                },
+                {
+                    id: 3,
+                    title: 'Weather Dashboard',
+                    description: 'A responsive dashboard displaying weather forecasts with interactive maps and historical data.',
+                    technologies: ['JavaScript', 'API Integration', 'Chart.js', 'CSS3'],
+                    image: 'https://images.unsplash.com/photo-1592210454359-9043f067919b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1170&q=80',
+                    link: '#'
+                }
+            ];
+            
+            return (
+                <div className="max-w-7xl mx-auto px-6">
+                    <h2 className="text-3xl md:text-4xl font-bold text-center mb-4 text-gradient">My Projects</h2>
+                    <div className="w-24 h-1 bg-gradient-to-r from-purple-500 to-pink-500 mx-auto mb-12"></div>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        {projects.map((project, index) => (
+                            <div key={project.id} className={`card-hover bg-white rounded-2xl overflow-hidden shadow-xl fade-in delay-${(index % 3) * 100}`}>
+                                <div className="h-48 overflow-hidden project-card">
+                                    <img 
+                                        src={project.image} 
+                                        alt={project.title} 
+                                        className="w-full h-full object-cover project-image"
+                                    />
+                                </div>
+                                <div className="p-6">
+                                    <h3 className="text-xl font-bold mb-3">{project.title}</h3>
+                                    <p className="text-gray-600 mb-4">{project.description}</p>
+                                    <div className="flex flex-wrap gap-2 mb-6">
+                                        {project.technologies.map((tech, i) => (
+                                            <span key={i} className="px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-sm">
+                                                {tech}
+                                            </span>
+                                        ))}
+                                    </div>
+                                    <a 
+                                        href={project.link} 
+                                        className="inline-flex items-center text-purple-600 font-medium hover:text-purple-800"
+                                    >
+                                        View Project <i className="fas fa-arrow-right ml-2"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                    
+                    <div className="text-center mt-12 fade-in delay-400">
+                        <a 
+                            href="#" 
+                            className="inline-block px-8 py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold rounded-full shadow-lg hover:shadow-xl transition-all duration-300"
+                        >
+                            View All Projects
+                        </a>
+                    </div>
+                </div>
+            );
+        };
+        
+        // Contact Component
+        const Contact = () => {
+            const [formData, setFormData] = React.useState({
+                name: '',
+                email: '',
+                message: ''
+            });
+            
+            const [submitted, setSubmitted] = React.useState(false);
+            
+            const handleChange = (e) => {
+                const { name, value } = e.target;
+                setFormData(prev => ({
+                    ...prev,
+                    [name]: value
+                }));
+            };
+            
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                // In a real application, you would send the form data to a server
+                console.log('Form submitted:', formData);
+                setSubmitted(true);
+                
+                // Reset form after 3 seconds
+                setTimeout(() => {
+                    setSubmitted(false);
+                    setFormData({
+                        name: '',
+                        email: '',
+                        message: ''
+                    });
+                }, 3000);
+            };
+            
+            return (
+                <div className="max-w-7xl mx-auto px-6">
+                    <h2 className="text-3xl md:text-4xl font-bold text-center mb-4 text-gradient">Get In Touch</h2>
+                    <div className="w-24 h-1 bg-gradient-to-r from-purple-500 to-pink-500 mx-auto mb-12"></div>
+                    
+                    <div className="flex flex-col lg:flex-row gap-12">
+                        <div className="lg:w-1/2 fade-in">
+                            <h3 className="text-2xl font-bold mb-6">Let's work together!</h3>
+                            <p className="text-lg mb-8">
+                                I'm always open to discussing new opportunities, creative projects, 
+                                or just having a friendly chat about technology and design.
+                            </p>
+                            
+                            <div className="space-y-6">
+                                <div className="flex items-center">
+                                    <div className="w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center mr-4">
+                                        <i className="fas fa-envelope text-purple-600 text-xl"></i>
+                                    </div>
+                                    <div>
+                                        <h4 className="font-bold">Email</h4>
+                                        <p>muazr6846@gmail.com</p>
+                                    </div>
+                                </div>
+                                
+                                <div className="flex items-center">
+                                    <div className="w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center mr-4">
+                                        <i className="fas fa-phone text-purple-600 text-xl"></i>
+                                    </div>
+                                    <div>
+                                        <h4 className="font-bold">Phone</h4>
+                                        <p>+251 904577646</p>
+                                    </div>
+                                </div>
+                                
+                                <div className="flex items-center">
+                                    <div className="w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center mr-4">
+                                        <i className="fas fa-map-marker-alt text-purple-600 text-xl"></i>
+                                    </div>
+                                    <div>
+                                        <h4 className="font-bold">Location</h4>
+                                        <p>Addis Abeba</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div className="mt-8">
+                                <h4 className="text-xl font-bold mb-4">Follow Me</h4>
+                                <div className="flex space-x-4">
+                                    <a href="#" className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center hover:bg-purple-100 transition-colors">
+                                        <i className="fab fa-github text-2xl text-gray-700"></i>
+                                    </a>
+                                    <a href="#" className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center hover:bg-purple-100 transition-colors">
+                                        <i className="fab fa-linkedin text-2xl text-gray-700"></i>
+                                    </a>
+                                    <a href="#" className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center hover:bg-purple-100 transition-colors">
+                                        <i className="fab fa-twitter text-2xl text-gray-700"></i>
+                                    </a>
+                                    <a href="#" className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center hover:bg-purple-100 transition-colors">
+                                        <i className="fab fa-instagram text-2xl text-gray-700"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div className="lg:w-1/2 fade-in delay-200">
+                            <div className="bg-white p-8 rounded-2xl shadow-xl">
+                                <h3 className="text-2xl font-bold mb-6">Send me a message</h3>
+                                
+                                {submitted ? (
+                                    <div className="bg-green-50 border border-green-200 text-green-700 p-6 rounded-xl text-center">
+                                        <i className="fas fa-check-circle text-4xl mb-4"></i>
+                                        <h4 className="text-xl font-bold mb-2">Message Sent!</h4>
+                                        <p>Thank you for reaching out. I'll get back to you soon.</p>
+                                    </div>
+                                ) : (
+                                    <form onSubmit={handleSubmit}>
+                                        <div className="mb-6">
+                                            <label className="block text-gray-700 font-medium mb-2" htmlFor="name">
+                                                Your Name
+                                            </label>
+                                            <input
+                                                type="text"
+                                                id="name"
+                                                name="name"
+                                                value={formData.name}
+                                                onChange={handleChange}
+                                                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                                required
+                                            />
+                                        </div>
+                                        
+                                        <div className="mb-6">
+                                            <label className="block text-gray-700 font-medium mb-2" htmlFor="email">
+                                                Email Address
+                                            </label>
+                                            <input
+                                                type="email"
+                                                id="email"
+                                                name="email"
+                                                value={formData.email}
+                                                onChange={handleChange}
+                                                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                                required
+                                            />
+                                        </div>
+                                        
+                                        <div className="mb-8">
+                                            <label className="block text-gray-700 font-medium mb-2" htmlFor="message">
+                                                Your Message
+                                            </label>
+                                            <textarea
+                                                id="message"
+                                                name="message"
+                                                value={formData.message}
+                                                onChange={handleChange}
+                                                rows="5"
+                                                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                                required
+                                            ></textarea>
+                                        </div>
+                                        
+                                        <button
+                                            type="submit"
+                                            className="w-full px-8 py-4 bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold rounded-lg shadow-lg hover:shadow-xl transition-all duration-300"
+                                        >
+                                            Send Message
+                                        </button>
+                                    </form>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+        
+        // Footer Component
+        const Footer = () => {
+            const currentYear = new Date().getFullYear();
+            
+            return (
+                <footer className="bg-gray-900 text-white py-12">
+                    <div className="max-w-7xl mx-auto px-6">
+                        <div className="flex flex-col md:flex-row justify-between items-center">
+                            <div className="mb-6 md:mb-0">
+                                <div className="text-2xl font-bold text-gradient">muaz Reshad</div>
+                                <p className="mt-2 text-gray-400">Full Stack Developer & UI/UX Designer</p>
+                            </div>
+                            
+                            <div className="flex space-x-6">
+                                <a href="#" className="text-gray-400 hover:text-white transition-colors">
+                                    <i className="fab fa-github text-2xl"></i>
+                                </a>
+                                <a href="#" className="text-gray-400 hover:text-white transition-colors">
+                                    <i className="fab fa-linkedin text-2xl"></i>
+                                </a>
+                                <a href="#" className="text-gray-400 hover:text-white transition-colors">
+                                    <i className="fab fa-twitter text-2xl"></i>
+                                </a>
+                                <a href="#" className="text-gray-400 hover:text-white transition-colors">
+                                    <i className="fab fa-instagram text-2xl"></i>
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <div className="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
+                            <p>&copy; {currentYear} muaz reshad. All rights reserved.</p>
+                            <p className="mt-2">Built with React & Tailwind CSS</p>
+                        </div>
+                    </div>
+                </footer>
+            );
+        };
+        
+        // Render the app
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
